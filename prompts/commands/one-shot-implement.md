@@ -103,7 +103,7 @@ Fix any issues before proceeding. `ruff check` errors are non-negotiable.
 
 Apply the documentation updates listed in the spec's **Documentation** section exactly as specified. Do not add documentation the spec doesn't specify. Do not skip documentation the spec does specify. If the section says `"None"`, make no doc changes here.
 
-Separately, if this change completes a roadmap unit (look for `**Issue:** <this-issue-url>` in a `[~]` unit), flip its status to `[x]`. This is workflow plumbing, not content documentation — do it regardless of the spec's Documentation section.
+Separately, if this change completes a roadmap unit (grep the `ROADMAP-*.md` files for `**Issue:** <this-issue-url>` in a `[~]` unit), flip its status to `[x]` in whichever file contains it. This is workflow plumbing, not content documentation — do it regardless of the spec's Documentation section.
 
 **If the spec has no Documentation section at all**, treat this as ambiguity and halt per Step 3 — the spec predates the current `/one-shot-spec` contract and needs to be re-tightened before implementation can proceed.
 

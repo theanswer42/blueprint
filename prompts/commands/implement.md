@@ -27,7 +27,7 @@ git checkout main && git pull
 Determine the source of the work item:
 
 - **GitHub issue** (e.g., `#42` or a GitHub URL): Use `gh issue view` to read the issue title, body, and comments.
-- **Roadmap unit** (e.g., `"Unit 3"` or a unit title): Read `ROADMAP.md`, find the unit, and use its linked issue if one exists. If the unit has no issue yet, stop and tell the user to run `/spec` on it first.
+- **Roadmap unit** (e.g., `mvp:3` or `mvp:"Create transactions table"`): Read `ROADMAP-<milestone>.md`, find the unit, and use its linked issue if one exists. If the unit has no issue yet, stop and tell the user to run `/spec <milestone>:<unit>` on it first.
 - **Free text description**: Use the input directly as the work description.
 
 If the input is ambiguous or matches multiple items, ask the user to clarify before proceeding.
@@ -108,7 +108,7 @@ Check that documentation stays honest after the change. In priority order:
 
 - **`README.md`** (primary) — any user-facing change belongs here: new command, new config option, new interface, changed installation step, changed observable behavior. Ask: would a new user reading only the README know about this change?
 - **`CLAUDE.md`** — Project Structure section, new conventions, changed instructions.
-- **`ROADMAP.md`** — if this change completes a roadmap unit, flip its status to `[x]`.
+- **`ROADMAP-*.md`** — if this change completes a roadmap unit (grep the `ROADMAP-*.md` files for `**Issue:** <this-issue-url>` in a `[~]` unit), flip its status to `[x]` in whichever file contains it.
 - **Code comments** — docstrings and inline comments referencing names or paths that moved or got renamed.
 
 Fix anything stale. Don't add new documentation for its own sake — keep existing docs honest.

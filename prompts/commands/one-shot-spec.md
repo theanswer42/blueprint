@@ -9,8 +9,9 @@ You are collaborating with the user to write a technical specification that `/on
 See `/spec` for the interactive-implementation alternative — that command is more forgiving of open questions because a human is present at implementation time. This command is not.
 
 The seed is usually one of:
-- A unit title or number from `ROADMAP.md`.
-- A short free-text description of a feature or bugfix.
+- A `<milestone>:<unit>` reference (e.g. `mvp:3` or `mvp:"Create transactions table"`).
+- A bare unit reference — valid only when exactly one `ROADMAP-*.md` file exists.
+- A short free-text description of a feature or bugfix (not tied to any roadmap).
 - Nothing, in which case ask the user what we're building.
 
 ## Roles
@@ -32,7 +33,7 @@ Produce a spec so complete that a C-tier model with zero session context can imp
 
 ## Step 1: Explore the codebase
 
-Read `CLAUDE.md`, `README.md`, and — if the seed references a roadmap unit — `ROADMAP.md`. Then read the files the change is likely to touch. Do not narrate.
+Read `CLAUDE.md`, `README.md`, and — if the seed references a roadmap unit — the corresponding `ROADMAP-<milestone>.md` (resolve the milestone from the seed, or fall back to the sole `ROADMAP-*.md` if bare). Then read the files the change is likely to touch. Do not narrate.
 
 ## Step 2: Dialog
 
@@ -130,9 +131,9 @@ Keep the title under ~70 characters. Do **not** add labels, assignees, or a "Gen
 
 Return the issue URL.
 
-## Step 6: Update `ROADMAP.md` if applicable
+## Step 6: Update the roadmap file if applicable
 
-If the seed referenced a roadmap unit, flip its status from `[ ]` to `[~]` and append `**Issue:** <url>` on a new line. Leave the edit uncommitted.
+If the seed referenced a roadmap unit, update the corresponding `ROADMAP-<milestone>.md`: flip the unit's status from `[ ]` to `[~]` and append `**Issue:** <url>` on a new line. Leave the edit uncommitted.
 
 ## Notes
 

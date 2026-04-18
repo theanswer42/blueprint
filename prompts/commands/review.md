@@ -48,7 +48,7 @@ Go through the diff carefully. Look for:
 
 ### Documentation
 - If Project Structure, commands, or conventions changed, is `CLAUDE.md` updated?
-- If the change completes a roadmap unit, is `ROADMAP.md` updated?
+- If the change completes a roadmap unit, is the corresponding `ROADMAP-*.md` updated?
 - Does `README.md` still match reality?
 
 ### Tests

@@ -107,9 +107,11 @@ Next steps:
 
 Then, inside Claude Code:
 
-  /setup-from-blueprint    # design the project (goals, interfaces, data model)
-  /roadmap                 # break the build into logical units of work
-  /spec <unit>             # file a GitHub issue for a unit
-  /implement <issue>       # implement it
+  /setup-from-blueprint           # design the project (goals, interfaces, data model)
+  /roadmap mvp                    # break the MVP into logical units of work
+  /spec mvp:<unit>                # file a GitHub issue for a unit
+  /implement <issue>              # implement it
+  /review <pr>                    # review the resulting PR
+  /address-review-comments <pr>   # address reviewer feedback
 
 EOF

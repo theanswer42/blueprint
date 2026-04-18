@@ -19,7 +19,7 @@ There is no code to build, lint, or test in this repo itself. `ruff`/`pytest`/`u
 The generated project's workflow is a pipeline of commands. The first two are always conversational; steps 3–6 come in two variants — **interactive** (human-in-the-loop) or **one-shot** (autonomous, designed to be triggered by a script or agent).
 
 1. `/setup-from-blueprint` — fills in `CLAUDE.md` + writes `README.md`. Also **deletes conditional sections** from the base CLAUDE.md when they don't apply (no CLI → drop CLI Output; no DB → drop FK policy; etc.).
-2. `/roadmap` — produces `ROADMAP.md`, an ordered list of units of work. Unit numbering is **stable** — re-runs never renumber; new units append.
+2. `/roadmap <milestone>` — produces `ROADMAP-<milestone>.md` (e.g. `ROADMAP-mvp.md`), an ordered list of units of work toward that milestone. Unit numbering is **stable within each roadmap** — re-runs never renumber; new units append. Different roadmaps restart numbering at 1 independently.
 3. **Spec:** `/spec <unit>` (interactive) or `/one-shot-spec <unit>` (interactive dialog with the user, but produces a stricter artifact with every decision resolved upfront). Both file a GitHub issue and flip the roadmap unit to `[~]`.
 4. **Implement:** `/implement <issue>` (interactive, plan-confirmed) or `/one-shot-implement <issue>` (no interaction; halts on ambiguity with a comment on the issue).
 5. **Review:** `/review <pr>` (interactive, free-form) or `/one-shot-review <pr>` (interactive dialog OK, output is structured inline review comments via `gh pr review`).
@@ -58,7 +58,7 @@ gh release create v<version> blueprint.tar.gz --title "v<version>" --notes "..."
 These are non-obvious choices embedded in the prompt text — don't undo them without thinking:
 
 - **Base `CLAUDE.md` carries conventions, not a file map.** It has placeholders (`Project Overview`, `Project Structure`) and conditional sections that `/setup-from-blueprint` edits. Do not bake a specific directory layout into `prompts/CLAUDE.md`.
-- **`ROADMAP.md` is the local source of truth; GitHub issues are derived from it.** `/spec` reads a unit, files the issue, and writes the URL back into the roadmap. Don't invert this (e.g., don't have `/roadmap` file issues directly).
-- **Roadmap unit numbers never shift.** Re-running `/roadmap` preserves numbers of existing units and appends new ones. Commit messages and issue titles reference these numbers.
+- **`ROADMAP-<milestone>.md` files are the local source of truth; GitHub issues are derived from them.** `/spec` reads a unit (via `<milestone>:<unit>` seed), files the issue, and writes the URL back into the corresponding roadmap. Don't invert this (e.g., don't have `/roadmap` file issues directly).
+- **Roadmap unit numbers never shift within a roadmap.** Re-running `/roadmap <milestone>` preserves numbers of existing units and appends new ones. Different roadmaps are independent — `mvp:3` and `v2:3` are unrelated.
 - **The installer refuses to overwrite existing directories** rather than prompting. Keep it that way — destructive operations should not be one keystroke away.
 - **Commands ask before remote actions.** `/spec` confirms before `gh issue create`; `/implement` confirms plan before code for non-trivial changes. Don't remove these confirmations.

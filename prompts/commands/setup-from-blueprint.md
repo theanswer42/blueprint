@@ -133,7 +133,7 @@ Do **not** commit. Do **not** create directories for the project structure yet â
 
 After writing the files, tell the user:
 
-> Design written to `CLAUDE.md` and `README.md`. Next, run `/roadmap` to break the MVP into a sequence of implementable units.
+> Design written to `CLAUDE.md` and `README.md`. Next, run `/roadmap mvp` to break the MVP into a sequence of implementable units. (Later milestones beyond MVP get their own roadmap via `/roadmap <name>`.)
 
 ## Notes
 

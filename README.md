@@ -5,7 +5,7 @@ A project generator for small, single-user Python services — the kind you'd bu
 Blueprint gives you two things:
 
 1. A shell script that bootstraps a new project with `uv`, `ruff`, `pytest`, and a base `CLAUDE.md` containing the conventions.
-2. A set of Claude Code slash commands (`/setup-from-blueprint`, `/roadmap`, `/spec`, `/implement`, `/review`) that walk you from "rough idea" to "GitHub issues you can implement one by one."
+2. A set of Claude Code slash commands that walk you from "rough idea" to "shipped PR" — with both an **interactive** path (you shape each step) and a **one-shot** path (autonomous, for scripts or agent loops).
 
 ## Origin and scope
 
@@ -13,35 +13,31 @@ Blueprint extracts the conventions used in [necker](https://github.com/theanswer
 
 Blueprint is **Python-only for now**. Extending it to other languages would mean rewriting the base `CLAUDE.md` and the bootstrap script.
 
-The `/spec` and `/implement` commands are generalized copies of necker's versions; `/setup-from-blueprint`, `/roadmap`, and `/review` are new. When evolving the prompts, check back against necker periodically — if its conventions drift, the blueprint base should be updated to match.
+`/spec` and `/implement` started as generalized copies of necker's versions; all other commands are new to blueprint. Necker is treated as the historical source, not an upstream to track — blueprint evolves independently and changes here are not reconciled back.
 
-## Current status
+## Status
 
-This is the initial scaffold, written in a single Claude Code session. Before blueprint is usable end-to-end:
+Blueprint is in early development on the `v0` branch. The first release has not been cut yet — see [Releasing](#releasing). Until then, the installation command in [Installation](#installation) will 404.
 
-1. **Create the GitHub repo.** The shell script hard-codes `REPO="theanswer42/blueprint"` — adjust `create-from-blueprint.sh` if the final repo owner/name differs.
-2. **Cut a first release** with a `blueprint.tar.gz` asset, following the [Releasing](#releasing) recipe below. Nothing else works until a release exists.
-3. **Test the workflow end-to-end** by installing the script against a fresh directory and walking through `/setup-from-blueprint` → `/roadmap` → `/spec` → `/implement` → `/review` on a real project idea.
-4. **Iterate on the prompts** based on what breaks in that first run. Expect them to need tuning — they were written without a live test, so edge cases in the conversational flows are unexplored.
-
-Until step 1 is done, everything lives in `necker/blueprint/` and should be moved to its own repo before release.
+Once a release exists, the next milestone is a full end-to-end test: installing the script against a fresh directory and walking through the pipeline on a real project idea.
 
 ## Installation
 
-Download the latest release from GitHub and put the shell script on your PATH:
+Put the installer script on your PATH:
 
 ```bash
-curl -sfL https://github.com/theanswer42/blueprint/releases/latest/download/blueprint.tar.gz | tar xz
-cp blueprint/create-from-blueprint.sh ~/.local/bin/
+curl -sfL https://raw.githubusercontent.com/theanswer42/blueprint/main/create-from-blueprint.sh -o ~/.local/bin/create-from-blueprint.sh
 chmod +x ~/.local/bin/create-from-blueprint.sh
 ```
 
+The script itself is small and version-insensitive — it fetches the latest blueprint release at runtime, so a script installed months ago still produces projects with the latest prompts.
+
 Prerequisites:
 
-- [`uv`](https://docs.astral.sh/uv/) (for Python project management)
-- [`gh`](https://cli.github.com/) (GitHub CLI, for downloading releases)
-- `curl`, `tar`, `git` (standard on most systems)
-- [Claude Code](https://claude.com/claude-code) (for the slash-command workflow)
+- [`uv`](https://docs.astral.sh/uv/) — Python project management
+- [`gh`](https://cli.github.com/) — GitHub CLI; used by the installer to fetch the release, and by the slash commands to file issues and open PRs
+- `curl`, `tar`, `git` — standard on most systems
+- [Claude Code](https://claude.com/claude-code) — runs the slash-command workflow
 
 ## Creating a new project
 
@@ -57,21 +53,24 @@ The script:
 2. Adds `ruff` and `pytest` as dev dependencies.
 3. Downloads the latest blueprint release and installs the base `CLAUDE.md` + the slash commands into `.claude/commands/`.
 
-It refuses to overwrite an existing directory.
+It refuses to overwrite an existing directory. You can pin a specific version by passing it as the second arg: `create-from-blueprint.sh my-project v0.3.0`.
 
 ## The workflow
 
-Once inside Claude Code, the four commands form a pipeline:
+Once inside Claude Code, blueprint's commands form a pipeline. Steps 1–2 are shared; steps 3–6 have two variants — **interactive** (you review each step) and **one-shot** (an agent drives the step without you).
 
-| Step | Command | Output |
-|------|---------|--------|
-| 1. Design | `/setup-from-blueprint` | A filled-in `CLAUDE.md` + `README.md` describing the product and MVP design. |
-| 2. Plan | `/roadmap` | `ROADMAP.md` — an ordered list of units of work. |
-| 3. Spec | `/spec <unit>` | A GitHub issue with a detailed technical spec for one unit. |
-| 4. Build | `/implement <issue>` | A branch, code, tests, and a PR that closes the issue. |
-| 5. Review | `/review` | A structured code review of the pending changes. |
+| Step | Interactive | One-shot | Output |
+|---|---|---|---|
+| 1. Design | `/setup-from-blueprint` | (same) | Filled-in `CLAUDE.md` + `README.md` describing the product and MVP. |
+| 2. Plan | `/roadmap <milestone>` | (same) | `ROADMAP-<milestone>.md` — ordered list of units of work toward that milestone. |
+| 3. Spec | `/spec <milestone>:<unit>` | `/one-shot-spec <milestone>:<unit>` | GitHub issue with a technical spec. |
+| 4. Build | `/implement <issue>` | `/one-shot-implement <issue>` | Branch, code, tests, PR that closes the issue. |
+| 5. Review | `/review <pr>` | `/one-shot-review <pr>` | Code review (interactive: prose; one-shot: inline action items via `gh pr review`). |
+| 6. Address | `/address-review-comments <pr>` | `/one-shot-address-review <pr>` | Commits addressing review feedback, pushed to the PR branch. |
 
-Each command is conversational: it explores the codebase, asks you focused questions, proposes a draft, and iterates with you before producing its output.
+Interactive commands are conversational — they explore the codebase, ask focused questions, propose a draft, and iterate with you before producing output. One-shot commands take their input, do the work in a single pass, and halt with a comment on the relevant issue or PR if they hit ambiguity they can't resolve.
+
+The one-shot chain is designed to be driven by a non-interactive script or agent. Because the downstream one-shot commands (`/one-shot-implement`, `/one-shot-address-review`) have no user to consult, the upstream ones (`/one-shot-spec`, `/one-shot-review`) produce deliberately stricter artifacts — specs with zero open questions, reviews with only machine-actionable comments.
 
 ## What blueprint assumes
 
@@ -79,26 +78,35 @@ Blueprint is opinionated. Projects it generates follow these conventions, set in
 
 - **Python 3.13, `uv` for packaging, `ruff` for format + lint.** All Python commands run via `uv run`.
 - **Layered architecture** — `models/`, `repositories/` (pure DB), `services/` (business logic), `reports/` (typed analytical computations), `cli/` and/or `app/` (interface layers). No central DI container; services are passed a `db_manager` directly.
+- **Local-machine layout** — config in `~/.config/<name>.toml` (with `$XDG_CONFIG_HOME` if set), runtime data in `~/data/<name>/{logs,db}/`. Secrets live in the config file, not environment variables. No cloud/deployment support.
 - **CLI output discipline** — if the project has a CLI, every command routes emissions onto three distinct streams (logs to stderr, typed data output to stdout, interactive prompts to stdout via `print`/`input`). This means `... | cat` yields only data on stdout.
 - **SQLite with explicit FK policy** — every `*_id` column gets an explicit `ON DELETE` (one of `NO ACTION`, `SET NULL`, `CASCADE`) chosen by a documented decision framework. Every FK is indexed. Every FK has a test verifying enforcement.
 - **Flask + Jinja2 + htmx for web UIs** — no client-side JS framework. The UI calls services directly as Python, not over HTTP. Templates split into a single `base.html` plus `fragments/*.html` for htmx swaps.
 
-`/setup-from-blueprint` will remove the sections that don't apply to your project (e.g. drop the web UI section if you're building CLI-only) and fill in the rest.
+`/setup-from-blueprint` removes the sections that don't apply to your project (e.g. drops the web UI section if you're building CLI-only) and fills in the rest.
 
 ## Repository layout
 
 ```
 blueprint/
-├── create-from-blueprint.sh    # the installer script
-├── README.md                    # this file
+├── create-from-blueprint.sh          # the installer script
+├── Makefile                           # `make release TAG=v<x>` tags + pushes to trigger the release workflow
+├── README.md                          # this file
+├── CLAUDE.md                          # instructions for Claude Code working on blueprint itself
+├── .github/workflows/release.yml      # builds + publishes the release tarball on tag push
 └── prompts/
-    ├── CLAUDE.md                # base CLAUDE.md copied into every new project
+    ├── CLAUDE.md                      # base CLAUDE.md copied into every generated project
     └── commands/
         ├── setup-from-blueprint.md
         ├── roadmap.md
         ├── spec.md
+        ├── one-shot-spec.md
         ├── implement.md
-        └── review.md
+        ├── one-shot-implement.md
+        ├── review.md
+        ├── one-shot-review.md
+        ├── address-review-comments.md
+        └── one-shot-address-review.md
 ```
 
 ## Design decisions
@@ -107,19 +115,22 @@ A few non-obvious choices worth preserving:
 
 - **The script re-fetches the release on every invocation**, not at install time. A shell script installed months ago still produces projects with the latest prompts.
 - **The script refuses to overwrite existing directories** rather than prompting. Destructive operations shouldn't be one keystroke away.
-- **The base `CLAUDE.md` carries the conventions, not the file map.** `Project Overview` and `Project Structure` are placeholders, and five sections (CLI Output, Web UI, JSON API, Tailwind, Database & FK) are explicitly conditional. `/setup-from-blueprint` fills in the placeholders *and* deletes the conditional sections that don't apply to the specific project.
-- **`ROADMAP.md` is the local source of truth; GitHub issues are derived from it.** `/spec` reads a unit, produces the detailed spec, and files the issue. The roadmap tracks status; the issue tracks the work.
-- **Roadmap unit numbering is stable.** `/roadmap` may be re-run as the project evolves, but existing unit numbers are never reused or shifted — new units always get the next number. This keeps references from commit messages and issue titles stable over time.
-- **No `/review` equivalent exists in necker (yet).** The blueprint version was written fresh for this project. If it proves useful, it's a candidate to backport to necker.
+- **The base `CLAUDE.md` carries the conventions, not the file map.** `Project Overview` and `Project Structure` are placeholders, and five sections (CLI Output, Web UI, JSON API, Tailwind, Database & FK) are explicitly conditional. `/setup-from-blueprint` fills in the placeholders *and* deletes the conditional sections that don't apply.
+- **The pipeline has two chains, not one.** The interactive chain lets you shape each step; the one-shot chain is designed for autonomous agents. Upstream one-shot commands (`/one-shot-spec`, `/one-shot-review`) produce deliberately stricter artifacts so the downstream ones (`/one-shot-implement`, `/one-shot-address-review`) have no judgment calls to make and can halt cleanly when spec quality is insufficient.
+- **`ROADMAP-<milestone>.md` files are the local source of truth; GitHub issues are derived from them.** `/spec <milestone>:<unit>` reads a unit, produces the detailed spec, and files the issue. The roadmap tracks status; the issue tracks the work. A project typically starts with `ROADMAP-mvp.md` and adds more (`ROADMAP-v2.md`, etc.) as it evolves.
+- **Roadmap unit numbering is stable within each roadmap.** `/roadmap <milestone>` may be re-run as the milestone evolves, but existing unit numbers in that file are never reused or shifted. Different roadmaps are independent — `mvp:3` and `v2:3` are unrelated.
+- **Documentation discipline is embedded in the pipeline.** In the one-shot chain, `/one-shot-spec` enumerates required doc changes upfront so `/one-shot-implement` has explicit instructions; in the interactive chain, `/implement` and `/address-review-comments` evaluate doc needs themselves. `README.md` stays honest with the user-facing surface; `CLAUDE.md` with structure and conventions.
 
 ## Releasing
 
-Blueprint is distributed as a GitHub release tarball named `blueprint.tar.gz`. The tarball must contain `prompts/CLAUDE.md` and `prompts/commands/*.md` at the root (either flat or nested one directory deep — the install script handles both). Including `create-from-blueprint.sh` in the tarball is convenient for first-time installation.
+Blueprint is distributed as a GitHub release tarball. The release workflow (`.github/workflows/release.yml`) runs on any tag matching `v*`, packages `create-from-blueprint.sh`, `README.md`, and `prompts/` into `blueprint-<tag>.tar.gz`, and publishes it as a release asset. The installer downloads whichever `*.tar.gz` asset is on the release, so the exact filename doesn't matter.
 
 To cut a release:
 
 ```bash
-git tag v<version>
-tar -czf blueprint.tar.gz create-from-blueprint.sh README.md prompts/
-gh release create v<version> blueprint.tar.gz --title "v<version>" --notes "..."
+make release TAG=v0.1.0
 ```
+
+This tags the current commit and pushes the tag. The workflow does the rest — building the tarball and creating the release with auto-generated notes. No manual `gh release create` needed.
+
+The tarball must always contain `prompts/CLAUDE.md` and `prompts/commands/*.md`. The install script tolerates either a flat layout or one level of nesting.
