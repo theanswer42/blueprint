@@ -104,13 +104,14 @@ Fix any issues reported by `ruff check` before proceeding.
 
 ## Step 8: Review documentation
 
-Check that documentation and comments remain accurate after the change:
-- **README.md**: Does it reference files, paths, commands, or patterns that changed?
-- **CLAUDE.md**: Does the Project Structure section or any instructions need updating?
-- **ROADMAP.md**: If this change completes a roadmap unit, update its status marker to `[x]`.
-- **Code comments**: Do any docstrings, inline comments, or module-level descriptions reference things that moved, were renamed, or no longer exist?
+Check that documentation stays honest after the change. In priority order:
 
-Fix anything that's now stale or misleading. Don't add new documentation — just keep existing docs honest.
+- **`README.md`** (primary) — any user-facing change belongs here: new command, new config option, new interface, changed installation step, changed observable behavior. Ask: would a new user reading only the README know about this change?
+- **`CLAUDE.md`** — Project Structure section, new conventions, changed instructions.
+- **`ROADMAP.md`** — if this change completes a roadmap unit, flip its status to `[x]`.
+- **Code comments** — docstrings and inline comments referencing names or paths that moved or got renamed.
+
+Fix anything stale. Don't add new documentation for its own sake — keep existing docs honest.
 
 ## Step 9: Commit
 

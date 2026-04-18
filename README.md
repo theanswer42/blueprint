@@ -39,6 +39,7 @@ chmod +x ~/.local/bin/create-from-blueprint.sh
 Prerequisites:
 
 - [`uv`](https://docs.astral.sh/uv/) (for Python project management)
+- [`gh`](https://cli.github.com/) (GitHub CLI, for downloading releases)
 - `curl`, `tar`, `git` (standard on most systems)
 - [Claude Code](https://claude.com/claude-code) (for the slash-command workflow)
 

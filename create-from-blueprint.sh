@@ -3,36 +3,38 @@
 # create-from-blueprint.sh — bootstrap a new Python project with the blueprint
 # conventions and Claude Code prompts pre-installed.
 #
-# Usage: create-from-blueprint.sh <project-name>
+# Usage: create-from-blueprint.sh <project-name> [version]
+#
+#   version   Git tag to install (e.g. v1.2.0). Defaults to "latest".
 #
 # On success, produces a new directory <project-name>/ containing:
 #   - uv-initialized Python project (Python 3.13, ruff + pytest in dev)
 #   - CLAUDE.md with base conventions (filled in later via /setup-from-blueprint)
 #   - .claude/commands/ with the blueprint command prompts
 #
-# The script fetches the latest blueprint release from GitHub each time it
-# runs, so every new project starts from the current prompts.
+# The script fetches the specified blueprint release from GitHub each time it
+# runs, so every new project starts from a known set of prompts.
 
 set -euo pipefail
 
 REPO="theanswer42/blueprint"
-RELEASE_URL="https://github.com/${REPO}/releases/latest/download/blueprint.tar.gz"
 
 err() { echo "error: $*" >&2; }
 
-if [[ $# -ne 1 ]]; then
-    echo "Usage: $(basename "$0") <project-name>" >&2
+if [[ $# -lt 1 || $# -gt 2 ]]; then
+    echo "Usage: $(basename "$0") <project-name> [version]" >&2
     exit 2
 fi
 
 PROJECT_NAME="$1"
+VERSION="${2:-latest}"
 
 if [[ -e "$PROJECT_NAME" ]]; then
     err "'$PROJECT_NAME' already exists. Refusing to overwrite."
     exit 1
 fi
 
-for cmd in uv curl tar git; do
+for cmd in uv curl tar git gh; do
     if ! command -v "$cmd" >/dev/null 2>&1; then
         err "'$cmd' is required but not found on PATH."
         exit 1
@@ -52,14 +54,17 @@ uv add --dev ruff pytest
 TMPDIR="$(mktemp -d)"
 trap 'rm -rf "$TMPDIR"' EXIT
 
-echo "Downloading latest blueprint release..."
-if ! curl -sfL "$RELEASE_URL" -o "$TMPDIR/blueprint.tar.gz"; then
-    err "Failed to download blueprint release from $RELEASE_URL"
-    err "Check that a release exists at https://github.com/${REPO}/releases/latest"
+echo "Downloading blueprint release (${VERSION})..."
+if [[ "$VERSION" == "latest" ]]; then
+    gh release download --repo "$REPO" --pattern "*.tar.gz" --dir "$TMPDIR"
+else
+    gh release download "$VERSION" --repo "$REPO" --pattern "*.tar.gz" --dir "$TMPDIR"
+fi || {
+    err "Failed to download release ${VERSION} from https://github.com/${REPO}/releases"
     exit 1
-fi
+}
 
-tar -xzf "$TMPDIR/blueprint.tar.gz" -C "$TMPDIR"
+tar -xzf "$TMPDIR"/*.tar.gz -C "$TMPDIR"
 
 # The tarball may extract with a top-level directory (e.g. blueprint-v1.0/) or
 # with prompts/ at the root. Locate prompts/ wherever it is.
