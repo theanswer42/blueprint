@@ -60,6 +60,41 @@ Services and reports are instantiated with a `db_manager` directly; there is no 
 
 _This section will be filled in by `/setup-from-blueprint` with the actual directory tree once the project is designed._
 
+## Configuration & Data Layout
+
+Blueprint projects are **local tools** — they run on a single user's machine, not cloud environments. The filesystem layout reflects that.
+
+### Configuration file
+
+Configuration lives in a TOML file at:
+
+- `$XDG_CONFIG_HOME/<name>.toml` if `XDG_CONFIG_HOME` is set
+- `~/.config/<name>.toml` otherwise
+
+(`<name>` matches the package name in `pyproject.toml`.)
+
+The config file is the **primary source of all configuration**, including secrets (API keys, tokens). Projects must never *require* an environment variable to function — the config file alone is sufficient.
+
+On first run, if the config file is missing, create it with sensible defaults and `chmod 600` (user read/write only), since it may contain secrets.
+
+### Environment variable overrides
+
+Non-secret values may be overridden via environment variables for convenience (e.g. `<NAME>_LOG_LEVEL=debug`). Secrets must **not** be read from environment variables — they live only in the TOML file. This keeps the security surface narrow: one file, one set of permissions.
+
+### Data directory
+
+All runtime data lives under `$HOME/data/<name>/`, **not** `$XDG_DATA_HOME`. Standard subdirectories:
+
+- `$HOME/data/<name>/logs/` — application logs
+- `$HOME/data/<name>/db/` — SQLite database file(s), if the project uses one
+- `$HOME/data/<name>/<other>/` — any other generated artifact goes in a named subdirectory
+
+Create subdirectories on first run as needed. Never write runtime data into the project source tree.
+
+### Reading config in code
+
+Parse the config once at process start (a `config/` or `config.py` module is typical). Pass the parsed config object down to services that need it — don't read the config file or environment variables from inside service/repository code.
+
 ## CLI Output Conventions
 
 _Applies only if this project has a CLI. Remove this section during `/setup-from-blueprint` if the project is web-only or API-only._

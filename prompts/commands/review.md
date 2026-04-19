@@ -1,15 +1,12 @@
 ---
-description: Review the pending changes on the current branch against the project's conventions and the work item it claims to address
+description: Review a GitHub pull request against the project's conventions and the work item it claims to address
 ---
 
-# Review Pending Changes
+# Review Pull Request
 
-You are reviewing the pending changes on the current branch. The optional seed input is: $ARGUMENTS
+You are reviewing a GitHub pull request. The seed input is: $ARGUMENTS
 
-The seed is usually one of:
-- A GitHub PR URL or `#<number>` — review that PR.
-- A GitHub issue URL or `#<number>` — review the current branch's changes against that issue.
-- Nothing — review `git diff main...HEAD` on the current branch.
+The seed must be a GitHub PR URL or `#<number>`. If no seed was provided, ask the user which PR to review and stop until they answer — do not fall back to the current branch.
 
 ## Roles
 
@@ -18,11 +15,14 @@ The seed is usually one of:
 
 ## Step 0: Gather context
 
-Determine what you're reviewing:
+Read the PR:
 
-- If the seed is a PR: `gh pr view <n> --json title,body,files,headRefName` and `gh pr diff <n>`.
-- If the seed is an issue: read the issue with `gh issue view <n>`, then diff the current branch against main: `git diff main...HEAD`.
-- If no seed: `git status`, `git log main..HEAD --oneline`, and `git diff main...HEAD`.
+```bash
+gh pr view <n> --json title,body,files,headRefName,baseRefName
+gh pr diff <n>
+```
+
+If the PR body references an issue (e.g. `Fixes #42`, `Closes #42`, or a roadmap unit with a linked issue), also read that issue with `gh issue view <n>` — the review should check that the PR actually does what the issue asked for.
 
 Read `CLAUDE.md` and `README.md` if you haven't this session — you need the conventions to review against.
 
@@ -48,7 +48,7 @@ Go through the diff carefully. Look for:
 
 ### Documentation
 - If Project Structure, commands, or conventions changed, is `CLAUDE.md` updated?
-- If the change completes a roadmap unit, is `ROADMAP.md` updated?
+- If the change completes a roadmap unit, is the corresponding `ROADMAP-*.md` updated?
 - Does `README.md` still match reality?
 
 ### Tests

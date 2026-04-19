@@ -7,8 +7,9 @@ description: Collaboratively write a technical specification for a new feature o
 You are collaborating with the user to write a technical specification that a **junior engineer** will implement. The optional seed input is: $ARGUMENTS
 
 The seed is usually one of:
-- A unit title or number from `ROADMAP.md` (e.g. `"Unit 3"` or `"Create transactions table and repository"`).
-- A short free-text description of a feature or bugfix.
+- A `<milestone>:<unit>` reference (e.g. `mvp:3` or `mvp:"Create transactions table"`).
+- A bare unit reference (e.g. just `3` or a unit title) — valid only when exactly one `ROADMAP-*.md` file exists; otherwise ask the user which milestone before proceeding.
+- A short free-text description of a feature or bugfix (not tied to any roadmap).
 - Nothing, in which case ask the user what we're building.
 
 ## Roles
@@ -29,7 +30,7 @@ Discuss architectural or design concerns **only if they actually matter** for th
 Before asking the user anything, read enough of the codebase to have a grounded conversation:
 
 1. Read `CLAUDE.md` and `README.md` if you haven't already this session. The **Project Structure** and **Architecture** sections tell you what layers exist.
-2. If the seed references a roadmap unit, read `ROADMAP.md` and find the unit.
+2. If the seed references a roadmap unit, resolve which milestone and read `ROADMAP-<milestone>.md` to find the unit. For a bare unit reference with exactly one `ROADMAP-*.md` present, use it and note which (e.g. "Using ROADMAP-mvp.md").
 3. Based on the seed, identify the layers and modules most likely affected (reference the Project Structure section in `CLAUDE.md`) and read those files.
 4. Check for related existing functionality — if the user is asking for X, is there already a Y that does something similar? Reuse beats reinvention.
 5. Note any architectural constraints or conventions the change will need to respect (the layered architecture, CLI output discipline, FK policy, Flask+htmx patterns, etc.).
@@ -130,9 +131,9 @@ EOF
 
 Return the issue URL to the user.
 
-## Step 5: Update `ROADMAP.md` if the spec came from it
+## Step 5: Update the roadmap file if the spec came from it
 
-If the seed referenced a roadmap unit, update that unit in `ROADMAP.md`:
+If the seed referenced a roadmap unit, update that unit in the corresponding `ROADMAP-<milestone>.md`:
 - Change its status from `[ ]` to `[~]`.
 - Append the issue URL on a new line: `**Issue:** <url>`.
 
